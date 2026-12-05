@@ -32,17 +32,17 @@ pub fn wrap(kek : BytesView, key : BytesView) -> Bytes raise Refused {
   for j in 0..<kw_rounds {
     for i in 0..<n {
       let joined = Buffer()
-      joined.write_bytes(u64_bytes(a)[:])
-      joined.write_bytes(u64_bytes(blocks[i])[:])
+      joined.write_bytesview(u64_bytes(a)[:])
+      joined.write_bytesview(u64_bytes(blocks[i])[:])
       let b = cipher.encrypt(joined.to_bytes()[:])
       a = u64_of(b[0:8]) ^ (n * j + i + 1).to_uint64()
       blocks[i] = u64_of(b[8:16])
     }
   }
   let out = Buffer()
-  out.write_bytes(u64_bytes(a)[:])
+  out.write_bytesview(u64_bytes(a)[:])
   for i in 0..<n {
-    out.write_bytes(u64_bytes(blocks[i])[:])
+    out.write_bytesview(u64_bytes(blocks[i])[:])
   }
   out.to_bytes()
 }
@@ -70,8 +70,8 @@ pub fn unwrap(kek : BytesView, wrapped : BytesView) -> Bytes raise Refused {
     while i >= 0 {
       a = a ^ (n * j + i + 1).to_uint64()
       let joined = Buffer()
-      joined.write_bytes(u64_bytes(a)[:])
-      joined.write_bytes(u64_bytes(blocks[i])[:])
+      joined.write_bytesview(u64_bytes(a)[:])
+      joined.write_bytesview(u64_bytes(blocks[i])[:])
       let b = cipher.decrypt(joined.to_bytes()[:])
       a = u64_of(b[0:8])
       blocks[i] = u64_of(b[8:16])
@@ -84,7 +84,7 @@ pub fn unwrap(kek : BytesView, wrapped : BytesView) -> Bytes raise Refused {
   }
   let out = Buffer()
   for i in 0..<n {
-    out.write_bytes(u64_bytes(blocks[i])[:])
+    out.write_bytesview(u64_bytes(blocks[i])[:])
   }
   out.to_bytes()
 }

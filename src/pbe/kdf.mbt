@@ -208,8 +208,8 @@ pub fn pkcs12_key_with(
   let s = fill(salt, width)
   let p = fill(bmp(passphrase)[:], width)
   let seed = Buffer()
-  seed.write_bytes(s[:])
-  seed.write_bytes(p[:])
+  seed.write_bytesview(s[:])
+  seed.write_bytesview(p[:])
   let mut i = seed.to_bytes()
   let out = Buffer()
   while out.length() < len {
@@ -220,7 +220,7 @@ pub fn pkcs12_key_with(
     for _ in 1..<rounds {
       a = one_shot(prf, a[:])
     }
-    out.write_bytes(a[:])
+    out.write_bytesview(a[:])
     let b = stretch(a[:], width)
     i = add_blocks(i, b[:], width)
   }

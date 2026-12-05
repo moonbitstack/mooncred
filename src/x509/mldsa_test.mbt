@@ -322,9 +322,9 @@ test "ml-dsa: a key that cannot encipher may not say it does (RFC 9881 §5)" {
 /// `octets` with one bit of the byte at `at` flipped.
 fn flip(octets : Bytes, at : Int32) -> Bytes {
   let out = Buffer()
-  out.write_bytes(octets[0:at])
+  out.write_bytesview(octets[0:at])
   out.write_byte((octets[at].to_int() ^ 1).to_byte())
-  out.write_bytes(octets[at + 1:])
+  out.write_bytesview(octets[at + 1:])
   out.to_bytes()
 }
 

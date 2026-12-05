@@ -13,6 +13,7 @@
 ///|
 /// Read a PEM chain as the library reads it: the leaf first, then whatever intermediates were
 /// pasted after it. One certificate is a chain with no intermediates.
+#export_name("certificate")
 pub fn certificate(
   input : String,
   host : String,
@@ -99,6 +100,7 @@ pub fn certificate(
 ///|
 /// Read a token. A shared secret checks an HMAC token end to end; without one the claims are shown
 /// as they arrived and named as unchecked, which is what they are.
+#export_name("token")
 pub fn token(input : String, secret : String, at : Double) -> String {
   let now = at.to_int64()
   let header = @jwt.header(input) catch {

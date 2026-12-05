@@ -167,8 +167,8 @@ fn ecdsa_raw(sig : BytesView, size : Int32) -> Bytes? raise @asn1.Refused {
     return None
   }
   let buf = Buffer()
-  buf.write_bytes(r.to_octets(length=size))
-  buf.write_bytes(s.to_octets(length=size))
+  buf.write_bytesview(r.to_octets(length=size))
+  buf.write_bytesview(s.to_octets(length=size))
   Some(buf.to_bytes())
 }
 

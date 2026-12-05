@@ -23,7 +23,7 @@ fn pbes2_kek(
     )
   }
   let mixed = Buffer()
-  mixed.write_bytes(@utf8.encode(alg.name())[:])
+  mixed.write_bytesview(@utf8.encode(alg.name())[:])
   mixed.write_byte(0x00)
   mixed.write_bytesview(salt)
   let hash : () -> &@spec.Hash = match alg {

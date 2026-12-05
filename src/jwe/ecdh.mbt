@@ -111,7 +111,7 @@ fn concat_key(
   size.write_byte(((bits >> 16) & 0xFF).to_byte())
   size.write_byte(((bits >> 8) & 0xFF).to_byte())
   size.write_byte((bits & 0xFF).to_byte())
-  info.write_bytes(size.to_bytes()[:])
+  info.write_bytesview(size.to_bytes()[:])
   @concat.key(
     z,
     fn() { @sha2.Hasher::new() },

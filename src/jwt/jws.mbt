@@ -417,10 +417,10 @@ pub fn message(text : StringView) -> Message raise Refused {
 /// was given, and `head ++ 0x2e ++ payload` is the definition whether or not it is UTF-8.
 fn signing_input(head : String, payload : BytesView, b64 : Bool) -> Bytes {
   let out = Buffer()
-  out.write_bytes(@utf8.encode(head)[:])
+  out.write_bytesview(@utf8.encode(head)[:])
   out.write_byte(0x2E)
   if b64 {
-    out.write_bytes(@utf8.encode(b64_of(payload))[:])
+    out.write_bytesview(@utf8.encode(b64_of(payload))[:])
   } else {
     out.write_bytesview(payload)
   }

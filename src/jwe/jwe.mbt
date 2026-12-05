@@ -650,7 +650,7 @@ fn cbc_encrypt(
       block.write_byte((padded[off + i].to_int() ^ chain[i].to_int()).to_byte())
     }
     let packed = cipher.encrypt(block.to_bytes()[:])
-    out.write_bytes(packed[:])
+    out.write_bytesview(packed[:])
     chain = packed
     off = off + 16
   }

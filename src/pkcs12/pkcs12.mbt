@@ -465,7 +465,7 @@ pub fn build(
 ) -> Bytes raise Refused {
   let bags = Buffer()
   for c in certs {
-    bags.write_bytes(
+    bags.write_bytesview(
       @asn1.sequence([
         @asn1.oid(oid_cert_bag),
         @asn1.explicit(

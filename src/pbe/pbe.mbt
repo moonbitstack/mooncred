@@ -637,7 +637,7 @@ fn rc2_cbc(
         )
       }
       let out_block = rc2_block(key, bits, block.to_bytes()[:], decrypt=false)
-      out.write_bytes(out_block[:])
+      out.write_bytesview(out_block[:])
       chain = out_block
       off = off + 8
     }

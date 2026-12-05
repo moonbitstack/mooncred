@@ -289,7 +289,7 @@ fn cbc_encrypt(
       }
       cipher.encrypt(block[:])
     }
-    out.write_bytes(out_block[:])
+    out.write_bytesview(out_block[:])
     chain = out_block
     off = off + width
   }
@@ -323,7 +323,7 @@ fn cbc_decrypt(
       }
       cipher.decrypt(block)
     }
-    out.write_bytes(xor8(opened[:], chain[:])[:])
+    out.write_bytesview(xor8(opened[:], chain[:])[:])
     chain = block.to_owned()
     off = off + width
   }

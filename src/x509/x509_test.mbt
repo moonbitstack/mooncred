@@ -208,9 +208,9 @@ test "x509: a real P-256 certificate — its key, its extensions, and its own si
   assert_eq(cert.signed_by(cert.spki), true)
   // The same key against a certificate whose TBS is one byte different is not a signature.
   let tampered = Buffer()
-  tampered.write_bytes(der[0:20])
+  tampered.write_bytesview(der[0:20])
   tampered.write_byte((der[20].to_int() ^ 1).to_byte())
-  tampered.write_bytes(der[21:])
+  tampered.write_bytesview(der[21:])
   assert_eq(@x509.parse(tampered.to_bytes()[:]).signed_by(cert.spki), false)
   assert_eq(cert.matches("a.lfanke.example"), true)
   assert_eq(cert.matches("A.LFANKE.Example"), true)
@@ -402,8 +402,8 @@ test "x509: a certificate is refused unless it is exactly one well-formed certif
     "Malformed: length exceeds input",
   )
   let glued = Buffer()
-  glued.write_bytes(der[:])
-  glued.write_bytes(b"\x2a"[:])
+  glued.write_bytesview(der[:])
+  glued.write_bytesview(b"\x2a"[:])
   assert_eq(
     refusal(() => @x509.parse(glued.to_bytes()[:]) |> ignore),
     "Malformed: trailing bytes",
@@ -411,8 +411,8 @@ test "x509: a certificate is refused unless it is exactly one well-formed certif
   // The outer length rewritten to 2^31-1: a 32-bit `offset + length` wraps negative here, and a
   // parser that compares the wrapped sum reads the whole heap as certificate.
   let bogus = Buffer()
-  bogus.write_bytes(b"\x30\x84\x7f\xff\xff\xff"[:])
-  bogus.write_bytes(der[4:])
+  bogus.write_bytesview(b"\x30\x84\x7f\xff\xff\xff"[:])
+  bogus.write_bytesview(der[4:])
   assert_eq(
     refusal(() => @x509.parse(bogus.to_bytes()[:]) |> ignore),
     "Malformed: length exceeds input",
@@ -452,7 +452,7 @@ test "x509: a public key is refused unless it is an uncompressed point on P-256"
   let cert = @x509.parse(pem(p256_lfanke)[:])
   let good = cert.spki
   let off_curve = Buffer()
-  off_curve.write_bytes(good.key.bytes[0:64])
+  off_curve.write_bytesview(good.key.bytes[0:64])
   off_curve.write_byte((good.key.bytes[64].to_int() ^ 1).to_byte())
   assert_eq(
     refusal(() => {

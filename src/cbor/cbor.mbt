@@ -61,12 +61,12 @@ fn write(out : Buffer, value : Value) -> Unit {
       }
     Bytes(b) => {
       head(out, 2, b.length().to_uint64())
-      out.write_bytes(b[:])
+      out.write_bytesview(b[:])
     }
     Text(s) => {
       let bytes = @utf8.encode(s)
       head(out, 3, bytes.length().to_uint64())
-      out.write_bytes(bytes[:])
+      out.write_bytesview(bytes[:])
     }
     Array(items) => {
       head(out, 4, items.length().to_uint64())
