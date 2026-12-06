@@ -1,0 +1,13 @@
+// Zero-I/O authorization contract and RBAC/ABAC policy evaluators.
+import {
+  "moonbitstack/mooncred/x509",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonbitstack/mooncred/x509",
+  "moonbitstack/mooncrypt/sign/ecdsa",
+  "moonbitstack/mooncrypt/curve",
+  "moonbitlang/core/json",
+} for "test"

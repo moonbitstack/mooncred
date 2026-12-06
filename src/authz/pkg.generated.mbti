@@ -1,0 +1,110 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/mooncred/authz"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooncred/x509",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Cycle(role~ : String)
+  Unknown(kind~ : String)
+  Malformed(at~ : String, reason~ : String)
+}
+
+// Types and methods
+pub struct AbacPolicy {
+  // private fields
+}
+pub fn AbacPolicy::decide(Self, Request) -> Decision
+pub fn AbacPolicy::new(Array[Rule]) -> Self
+pub impl Authorizer for AbacPolicy
+
+pub struct AllOf {
+  // private fields
+}
+pub fn AllOf::decide(Self, Request) -> Decision raise Refused
+pub fn AllOf::new(Array[&Authorizer]) -> Self
+pub impl Authorizer for AllOf
+
+pub struct AnyOf {
+  // private fields
+}
+pub fn AnyOf::decide(Self, Request) -> Decision raise Refused
+pub fn AnyOf::new(Array[&Authorizer]) -> Self
+pub impl Authorizer for AnyOf
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Decision {
+  Allow
+  Deny(reason~ : String)
+}
+pub fn Decision::is_allowed(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Effect {
+  Allow
+  Deny
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Principal {
+  subject : String
+  roles : Array[String]
+  scopes : Array[String]
+  attrs : Map[String, Value]
+}
+pub fn Principal::new(subject~ : String, roles? : Array[String], scopes? : Array[String], attrs? : Map[String, Value]) -> Self
+pub fn Principal::of_cert(@x509.Cert) -> Self
+pub fn Principal::of_claims(Map[String, @json.Json]) -> Self
+
+pub struct RbacPolicy {
+  // private fields
+}
+pub fn RbacPolicy::decide(Self, Request) -> Decision
+pub fn RbacPolicy::new(grants~ : Map[String, Array[String]], denies? : Map[String, Array[String]], inherits? : Map[String, Array[String]]) -> Self raise Refused
+pub impl Authorizer for RbacPolicy
+
+pub struct Registry {
+  // private fields
+}
+pub fn Registry::build(Self, String, @json.Json) -> &Authorizer raise Refused
+pub fn Registry::new() -> Self
+pub fn Registry::register(Self, String, (@json.Json) -> &Authorizer raise Refused) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Request {
+  principal : Principal
+  action : String
+  resource : String
+  context : Map[String, Value]
+}
+pub fn Request::new(principal~ : Principal, action~ : String, resource~ : String, context? : Map[String, Value]) -> Self
+
+pub(all) struct Rule {
+  name : String
+  effect : Effect
+  predicate : (Request) -> Bool
+}
+pub fn Rule::new(name~ : String, effect~ : Effect, predicate~ : (Request) -> Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Bool(Bool)
+  Int(Int64)
+  Str(String)
+  List(Array[Value])
+}
+pub fn Value::of_json(@json.Json) -> Self?
+
+// Type aliases
+
+// Traits
+pub(open) trait Authorizer {
+  fn decide(Self, Request) -> Decision raise Refused
+}

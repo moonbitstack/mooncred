@@ -203,4 +203,5 @@ returning a half-read container. A `PrivateKey` has no `Show`: it does not print
   the refusal is `Algorithm`, as for any algorithm the path cannot use.
 - `jwk` keeps an RSA private key's `p`, `q`, `dp`, `dq` and `qi` when the document carries
   them, and answers `crt()` with `None` when it does not.
+- `authz` provides a zero-I/O `Principal`, `Request`, `Decision`, open `Authorizer` trait, `RbacPolicy`, `AbacPolicy`, and `Registry` for DIY policy backends.
 - Everything that can fail raises. Nothing returns a partially filled value.
