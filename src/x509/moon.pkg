@@ -18,6 +18,7 @@ import {
   "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/mooncrypt/sign/dsa",
   "moonbitstack/moondate",
+  "moonbitstack/moonip",
   "moonbitstack/mooncrypt/spec",
   "moonbitstack/moonbase/base16",
   "moonbitstack/moonbase/base64",

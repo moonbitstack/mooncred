@@ -50,6 +50,7 @@ import {
   "moonbitstack/moonbase@0.5.2",
   "moonbitstack/mooncrypt@0.5.3",
   "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moonip@0.2.2",
   "moonbitstack/moonjson@0.5.2",
   "moonbitstack/moonknob@0.2.2",
   "moonbitstack/moonzip@0.4.2",
