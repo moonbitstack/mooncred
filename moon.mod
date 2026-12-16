@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncred"
 
-version = "0.9.1"
+version = "0.9.2"
 
 readme = "README.md"
 
@@ -48,12 +48,12 @@ description = "Credentials for MoonBit: JWT, JWK and X.509."
 
 import {
   "moonbitstack/moonbase@0.5.3",
-  "moonbitstack/mooncrypt@0.5.3",
+  "moonbitstack/mooncrypt@0.5.4",
   "moonbitstack/moondate@0.2.3",
   "moonbitstack/moonip@0.2.2",
   "moonbitstack/moonjson@0.5.3",
   "moonbitstack/moonknob@0.2.2",
-  "moonbitstack/moonzip@0.5.1",
+  "moonbitstack/moonzip@0.5.2",
 }
 
 source = "src"
