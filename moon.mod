@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncred"
 
-version = "0.9.3"
+version = "0.10.0"
 
 readme = "README.md"
 
@@ -41,7 +41,9 @@ keywords = [
   "post-quantum",
   "post-quantum-cryptography",
   "fips204",
-  "moonbit",
+  "jsonwebtoken",
+  "rustls-webpki",
+  "go-jose",
 ]
 
 description = "Credentials for MoonBit: JWT, JWK and X.509."
