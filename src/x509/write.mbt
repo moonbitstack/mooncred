@@ -192,3 +192,43 @@ pub fn self_signed(
   let tbs = @asn1.sequence(fields)
   @asn1.sequence([tbs, alg, @asn1.bit_string(signature_value(key, tbs))])
 }
+
+///|
+/// Issue an X.509 v3 certificate signed by an existing `issuer` CA or
+/// intermediate certificate and its matching `issuer_key`.
+///
+/// Preserves `issuer.subject.raw` byte-for-byte as the issued certificate's
+/// `issuer` Distinguished Name so RFC 5280 §6 path verification matches even
+/// multi-RDN issuer names. Validates that `issuer_key` matches `issuer.spki`
+/// and that `subject_spki` is a well-formed DER SubjectPublicKeyInfo.
+pub fn issue_cert(
+  issuer~ : Cert,
+  issuer_key~ : PrivateKey,
+  subject_spki~ : Bytes,
+  subject_cn~ : String,
+  serial~ : Bytes,
+  not_before~ : Int64,
+  not_after~ : Int64,
+  exts? : Exts,
+) -> Bytes raise @asn1.Refused {
+  if !issuer.spki.holds(issuer_key.public()) {
+    raise @asn1.Malformed("issuer key does not match issuer certificate")
+  }
+  ignore(Spki::read(subject_spki[:]))
+  let alg = signature_algorithm(issuer_key)
+  let fields : Array[Bytes] = [
+    @asn1.explicit(0, @asn1.integer(b"\x02")),
+    @asn1.integer(serial),
+    alg,
+    issuer.subject.raw,
+    validity_of(not_before, not_after),
+    common_name(subject_cn),
+    subject_spki,
+  ]
+  match exts {
+    Some(e) => fields.push(@asn1.explicit(3, e.encode()))
+    None => ()
+  }
+  let tbs = @asn1.sequence(fields)
+  @asn1.sequence([tbs, alg, @asn1.bit_string(signature_value(issuer_key, tbs))])
+}

@@ -26,6 +26,8 @@ import {
 
 import {
   "moonbitstack/mooncred/x509",
+  "moonbitstack/mooncrypt/asn1",
+  "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/moonbase/base16",
   "moonbitstack/moonbase/base64",
   "moonbitlang/core/encoding/utf8",

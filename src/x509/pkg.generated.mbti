@@ -28,6 +28,8 @@ pub let eku_server_auth : String
 
 pub fn exts(BytesView) -> Exts raise @asn1.Refused
 
+pub fn issue_cert(issuer~ : Cert, issuer_key~ : PrivateKey, subject_spki~ : Bytes, subject_cn~ : String, serial~ : Bytes, not_before~ : Int64, not_after~ : Int64, exts? : Exts) -> Bytes raise @asn1.Refused
+
 pub fn name(BytesView) -> Name raise @asn1.Refused
 
 pub let oid_cn : String

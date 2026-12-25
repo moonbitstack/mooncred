@@ -491,3 +491,106 @@ test "x509: a public key is refused unless it is an uncompressed point on P-256"
     "Unsupported: elliptic curve other than prime256v1",
   )
 }
+
+///|
+test "x509: issue_cert builds a 3-tier CA -> Intermediate -> Leaf chain verified by @x509.verify" {
+  let root_key = @x509.PrivateKey::Ec(
+    key_of("1111111111111111111111111111111111111111111111111111111111111111"),
+  )
+  let inter_key = @x509.PrivateKey::Ec(
+    key_of("2222222222222222222222222222222222222222222222222222222222222222"),
+  )
+  let leaf_ed = @ed25519.PrivateKey::new(
+    raw("3333333333333333333333333333333333333333333333333333333333333333")[:],
+  )
+  let leaf_key = @x509.PrivateKey::Ed25519(leaf_ed)
+  let t0 = 1735689600L // 2025-01-01
+  let t1 = 2051222400L // 2035-01-01
+  let now = 1767225600L // 2026-01-01
+
+  // KeyUsage bit 5 = keyCertSign (0x04 in MSB-first bit string), bit 0 = digitalSignature (0x80)
+  let ca_ku : @asn1.Bits = { bytes: b"\x04", unused: 2, }
+  let leaf_ku : @asn1.Bits = { bytes: b"\x80", unused: 7, }
+
+  let root_der = @x509.self_signed(
+    key=root_key,
+    cn="MoonStack Test Root CA",
+    serial=b"\x01",
+    not_before=t0,
+    not_after=t1,
+    exts={
+      ..@x509.Exts::empty(),
+      ca: true,
+      path_len: Some(1),
+      key_usage: Some(ca_ku),
+    },
+  )
+  let root_cert = @x509.parse(root_der[:])
+
+  let inter_der = @x509.issue_cert(
+    issuer=root_cert,
+    issuer_key=root_key,
+    subject_spki=@x509.Spki::encode(inter_key.public()),
+    subject_cn="MoonStack Test Intermediate CA",
+    serial=b"\x02",
+    not_before=t0,
+    not_after=t1,
+    exts={
+      ..@x509.Exts::empty(),
+      ca: true,
+      path_len: Some(0),
+      key_usage: Some(ca_ku),
+    },
+  )
+  let inter_cert = @x509.parse(inter_der[:])
+  assert_eq(inter_cert.issuer, root_cert.subject)
+  assert_true(inter_cert.signed_by(root_cert.spki))
+
+  let leaf_der = @x509.issue_cert(
+    issuer=inter_cert,
+    issuer_key=inter_key,
+    subject_spki=@x509.Spki::encode(leaf_key.public()),
+    subject_cn="api.lfanke.example",
+    serial=b"\x03",
+    not_before=t0,
+    not_after=t1,
+    exts={
+      ..@x509.Exts::empty(),
+      san: [@x509.GeneralName::Dns("api.lfanke.example")],
+      key_usage: Some(leaf_ku),
+      eku: Some([@x509.eku_server_auth]),
+    },
+  )
+  let leaf_cert = @x509.parse(leaf_der[:])
+  assert_eq(leaf_cert.issuer, inter_cert.subject)
+  assert_true(leaf_cert.signed_by(inter_cert.spki))
+
+  let roots = @x509.Roots::new(certs=[root_der])
+  let path = @x509.verify(
+    [leaf_der, inter_der],
+    roots,
+    now~,
+    host="api.lfanke.example",
+  )
+  assert_eq(path.length(), 3)
+  assert_eq(path[0].subject.cn(), Some("api.lfanke.example"))
+  assert_eq(path[1].subject.cn(), Some("MoonStack Test Intermediate CA"))
+  assert_eq(path[2].subject.cn(), Some("MoonStack Test Root CA"))
+
+  // Mismatched issuer_key must be rejected
+  assert_eq(
+    refusal(() => {
+      @x509.issue_cert(
+        issuer=root_cert,
+        issuer_key=inter_key,
+        subject_spki=@x509.Spki::encode(leaf_key.public()),
+        subject_cn="bad.example",
+        serial=b"\x04",
+        not_before=t0,
+        not_after=t1,
+      )
+      |> ignore
+    }),
+    "Malformed: issuer key does not match issuer certificate",
+  )
+}
