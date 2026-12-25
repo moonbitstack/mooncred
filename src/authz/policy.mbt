@@ -3,10 +3,10 @@
 
 ///|
 /// Role-based access control policy with inheritance and deny-overrides.
-pub struct RbacPolicy {
-  priv grants : Map[String, Array[String]]
-  priv denies : Map[String, Array[String]]
-  priv inherits : Map[String, Array[String]]
+struct RbacPolicy {
+  grants : Map[String, Array[String]]
+  denies : Map[String, Array[String]]
+  inherits : Map[String, Array[String]]
 }
 
 ///|
@@ -155,8 +155,8 @@ pub fn Rule::new(
 
 ///|
 /// Attribute-based access control policy with deny-overrides and default deny.
-pub struct AbacPolicy {
-  priv rules : Array[Rule]
+struct AbacPolicy {
+  rules : Array[Rule]
 }
 
 ///|
@@ -191,8 +191,8 @@ pub impl Authorizer for AbacPolicy with fn decide(self, req) {
 
 ///|
 /// Authorizer that allows only when all inner authorizers allow.
-pub struct AllOf {
-  priv items : Array[&Authorizer]
+struct AllOf {
+  items : Array[&Authorizer]
 }
 
 ///|
@@ -222,8 +222,8 @@ pub impl Authorizer for AllOf with fn decide(self, req) {
 
 ///|
 /// Authorizer that allows when any inner authorizer allows.
-pub struct AnyOf {
-  priv items : Array[&Authorizer]
+struct AnyOf {
+  items : Array[&Authorizer]
 }
 
 ///|
@@ -251,8 +251,8 @@ pub impl Authorizer for AnyOf with fn decide(self, req) {
 
 ///|
 /// Registry of named authorizer builders for configuration-driven DIY extensions.
-pub struct Registry {
-  priv builders : Map[String, (@json.Json) -> &Authorizer raise Refused]
+struct Registry {
+  builders : Map[String, (@json.Json) -> &Authorizer raise Refused]
 }
 
 ///|

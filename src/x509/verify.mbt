@@ -129,9 +129,9 @@ pub fn Policy::new(
 /// Trust anchors. An anchor is a name and a key: its own validity and signature are never
 /// checked, which is what lets a long-lived root carry a SHA-1 self-signature. Its name
 /// constraints, when it has them, bind everything below it.
-pub struct Roots {
-  priv certs : Array[Cert]
-  priv by_subject : Map[Bytes, Array[Int32]]
+struct Roots {
+  certs : Array[Cert]
+  by_subject : Map[Bytes, Array[Int32]]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncred/x509"
 
 import {
@@ -203,9 +203,7 @@ pub fn PrivateKey::public(Self) -> Key
 pub fn PrivateKey::read(BytesView) -> Self raise @asn1.Refused
 pub fn PrivateKey::read_encrypted(BytesView, passphrase~ : StringView) -> Self raise @pbe.Refused
 
-pub struct Roots {
-  // private fields
-}
+type Roots
 pub fn Roots::add(Self, BytesView) -> Unit raise @asn1.Refused
 pub fn Roots::iter(Self) -> Iter[Cert]
 pub fn Roots::length(Self) -> Int32

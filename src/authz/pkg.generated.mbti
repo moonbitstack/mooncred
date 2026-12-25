@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/mooncred/authz"
 
 import {
@@ -18,23 +18,17 @@ pub(all) suberror Refused {
 }
 
 // Types and methods
-pub struct AbacPolicy {
-  // private fields
-}
+type AbacPolicy
 pub fn AbacPolicy::decide(Self, Request) -> Decision
 pub fn AbacPolicy::new(Array[Rule]) -> Self
 pub impl Authorizer for AbacPolicy
 
-pub struct AllOf {
-  // private fields
-}
+type AllOf
 pub fn AllOf::decide(Self, Request) -> Decision raise Refused
 pub fn AllOf::new(Array[&Authorizer]) -> Self
 pub impl Authorizer for AllOf
 
-pub struct AnyOf {
-  // private fields
-}
+type AnyOf
 pub fn AnyOf::decide(Self, Request) -> Decision raise Refused
 pub fn AnyOf::new(Array[&Authorizer]) -> Self
 pub impl Authorizer for AnyOf
@@ -63,16 +57,12 @@ pub fn Principal::new(subject~ : String, roles? : Array[String], scopes? : Array
 pub fn Principal::of_cert(@x509.Cert) -> Self
 pub fn Principal::of_claims(Map[String, @json.Json]) -> Self
 
-pub struct RbacPolicy {
-  // private fields
-}
+type RbacPolicy
 pub fn RbacPolicy::decide(Self, Request) -> Decision
 pub fn RbacPolicy::new(grants~ : Map[String, Array[String]], denies? : Map[String, Array[String]], inherits? : Map[String, Array[String]]) -> Self raise Refused
 pub impl Authorizer for RbacPolicy
 
-pub struct Registry {
-  // private fields
-}
+type Registry
 pub fn Registry::build(Self, String, @json.Json) -> &Authorizer raise Refused
 pub fn Registry::new() -> Self
 pub fn Registry::register(Self, String, (@json.Json) -> &Authorizer raise Refused) -> Unit
