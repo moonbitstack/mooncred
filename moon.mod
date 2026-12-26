@@ -1,6 +1,6 @@
 name = "moonbitstack/mooncred"
 
-version = "0.11.0"
+version = "0.11.1"
 
 readme = "README.md"
 
@@ -55,7 +55,7 @@ import {
   "moonbitstack/moonip@0.3.0",
   "moonbitstack/moonjson@0.7.0",
   "moonbitstack/moonknob@0.4.0",
-  "moonbitstack/moonzip@0.8.0",
+  "moonbitstack/moonzip@0.8.1",
 }
 
 source = "src"
