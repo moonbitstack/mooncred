@@ -7,10 +7,21 @@
 // which algorithms it wants linked.
 import {
   "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/x509",
+  "moonbitstack/mooncrypt/curve",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/rsa",
+  "moonbitstack/mooncrypt/sign/ecdsa",
+  "moonbitstack/mooncrypt/sign/ed25519",
+  "moonbitstack/mooncrypt/sign/ed448",
+  "moonbitstack/mooncrypt/spec",
   "moonbitstack/moonjson/json",
+  "moonbitlang/core/encoding/utf8",
 }
 
 import {
   "moonbitstack/moonbase/base16",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/x509",
   "moonbitstack/mooncrypt/sign/ed25519",
 } for "test"

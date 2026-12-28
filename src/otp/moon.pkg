@@ -1,0 +1,8 @@
+// otpauth:// Key URI provisioning and single-use hashed recovery codes.
+import {
+  "moonbitstack/moonbase/base32",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/otp" @cotp,
+  "moonbitstack/mooncrypt/spec",
+  "moonbitlang/core/encoding/utf8",
+}

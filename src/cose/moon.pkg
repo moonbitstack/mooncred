@@ -4,9 +4,11 @@
 //
 // Three structures — COSE_Sign1, COSE_Mac0, COSE_Encrypt0 — and the claim set CWT signs.
 import {
+  "moonbitstack/moonbase/base64",
   "moonbitstack/mooncred/cbor",
   "moonbitstack/mooncrypt/cipher/aes",
   "moonbitstack/mooncrypt/aead/gcm",
+  "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/spec",
 }
 

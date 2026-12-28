@@ -1,0 +1,14 @@
+// W3C WebAuthn Level 3 / FIDO2 relying-party verification.
+import {
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/cbor",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moonjson/json",
+  "moonbitstack/moonknob",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitstack/mooncrypt/sign/ed25519",
+} for "wbtest"

@@ -1,0 +1,61 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/ct"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/spec",
+}
+
+// Values
+pub fn log_id_of(BytesView) -> Bytes
+
+pub fn parse_sct(BytesView) -> Sct raise Refused
+
+pub fn parse_sct_list(BytesView) -> Array[Sct] raise Refused
+
+pub fn sct_signed_input(Sct, BytesView, issuer_key_hash? : BytesView) -> Bytes
+
+pub fn verify_sct(Sct, BytesView, issuer_key_hash? : BytesView, logs~ : Array[CtLog]) -> String raise Refused
+
+pub fn verify_sct_policy(ArrayView[Sct], BytesView, issuer_key_hash? : BytesView, logs~ : Array[CtLog], policy? : CtPolicy) -> Array[String] raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  UnknownLog
+  Signature
+  InsufficientLogs(want~ : Int32, got~ : Int32)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+pub(all) struct CtLog {
+  id : Bytes
+  operator : String
+  verifier : &@spec.Verifier
+}
+
+pub(all) struct CtPolicy {
+  min_operators : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sct {
+  version : Int32
+  log_id : Bytes
+  timestamp : UInt64
+  extensions : Bytes
+  hash_alg : Int32
+  sig_alg : Int32
+  signature : Bytes
+}
+pub fn Sct::equal(Self, Self) -> Bool
+pub fn Sct::not_equal(Self, Self) -> Bool
+pub fn Sct::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

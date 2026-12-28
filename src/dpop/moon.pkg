@@ -1,0 +1,14 @@
+// OAuth 2.0 Demonstrating Proof of Possession (DPoP), RFC 9449.
+import {
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/jwk",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitstack/mooncred/x509",
+  "moonbitstack/mooncrypt/sign/ed25519",
+} for "wbtest"

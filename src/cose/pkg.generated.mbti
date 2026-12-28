@@ -22,6 +22,8 @@ pub fn parse(BytesView, tag~ : UInt64) -> Message raise Refused
 
 pub fn sign1(BytesView, alg~ : Alg, &@spec.Signer, kid? : BytesView, external? : BytesView) -> Bytes raise Refused
 
+pub fn sign_multi(BytesView, Array[(Alg, &@spec.Signer, BytesView?)], external? : BytesView) -> Bytes raise Refused
+
 pub fn signed(Claims, alg~ : Alg, &@spec.Signer, kid? : BytesView, external? : BytesView) -> Bytes raise Refused
 
 pub fn unmaced(BytesView, alg~ : Alg, &@spec.Verifier, now~ : Clock, leeway? : Int64, external? : BytesView) -> Claims raise Refused
@@ -31,6 +33,8 @@ pub fn verified(BytesView, alg~ : Alg, &@spec.Verifier, now~ : Clock, leeway? : 
 pub fn verify1(BytesView, alg~ : Alg, &@spec.Verifier, external? : BytesView) -> Bytes raise Refused
 
 pub fn verify_mac0(BytesView, alg~ : Alg, &@spec.Verifier, external? : BytesView) -> Bytes raise Refused
+
+pub fn verify_multi(BytesView, alg~ : Alg, &@spec.Verifier, external? : BytesView) -> Bytes raise Refused
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -56,6 +60,9 @@ pub(all) enum Alg {
   A128GCM
   A192GCM
   A256GCM
+  MLDSA44
+  MLDSA65
+  MLDSA87
 }
 pub fn Alg::equal(Self, Self) -> Bool
 pub fn Alg::name(Self) -> String
@@ -88,6 +95,21 @@ pub(all) enum Clock {
 pub fn Clock::equal(Self, Self) -> Bool
 pub fn Clock::not_equal(Self, Self) -> Bool
 pub fn Clock::to_repr(Self) -> @debug.Repr
+
+pub(all) struct CoSignature {
+  head : Bytes
+  sig : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CoseKey {
+  Okp(crv~ : Int64, x~ : Bytes)
+  Ec2(crv~ : Int64, x~ : Bytes, y~ : Bytes)
+  Symmetric(k~ : Bytes)
+  Akp(alg~ : Int64, pub_bytes~ : Bytes)
+}
+pub fn CoseKey::encode(Self) -> Bytes
+pub fn CoseKey::thumbprint(Self) -> String
 
 pub struct Keyed {
   make : () -> &@spec.Mac

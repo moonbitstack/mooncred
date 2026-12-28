@@ -1,3 +1,7 @@
 predicate valid_chain_depth(depth : Int) {
   depth >= 1 && depth <= 32
 }
+
+predicate deny_wins(allow : Bool, deny : Bool, decision : Bool) {
+  (deny == false || decision == false) && (deny == true || decision == allow)
+}

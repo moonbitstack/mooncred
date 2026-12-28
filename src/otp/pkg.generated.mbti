@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/otp"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Unsupported(String)
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  Totp
+  Hotp
+}
+pub fn Kind::equal(Self, Self) -> Bool
+pub fn Kind::not_equal(Self, Self) -> Bool
+pub fn Kind::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OtpUri {
+  kind : Kind
+  label : String
+  secret : Bytes
+  issuer : String?
+  digits : Int32
+  period : UInt64
+  counter : UInt64
+}
+pub fn OtpUri::equal(Self, Self) -> Bool
+pub fn OtpUri::not_equal(Self, Self) -> Bool
+pub fn OtpUri::parse(StringView) -> Self raise Refused
+pub fn OtpUri::to_repr(Self) -> @debug.Repr
+pub fn OtpUri::to_uri(Self) -> String
+pub fn OtpUri::verify_totp(Self, StringView, now~ : UInt64, skew? : Int32) -> Bool
+
+pub struct RecoverySet {
+  salt : Bytes
+  hashes : Array[Bytes]
+  used : Array[Bool]
+}
+pub fn RecoverySet::consume(Self, StringView) -> Bool
+pub fn RecoverySet::new(ArrayView[String], salt~ : BytesView) -> Self
+
+// Type aliases
+
+// Traits

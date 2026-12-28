@@ -4,6 +4,14 @@ package "moonbitstack/mooncred/laws"
 // Values
 pub fn clamp_chain_depth(Int32) -> Int32
 
+pub fn law_ct_min_logs_bounded(Int32, Int32) -> Int32
+
+pub fn law_path_len_monotone_dec(Int32) -> Int32
+
+pub fn law_rbac_deny_absorbs_allow(Bool, Bool) -> Bool
+
+pub fn law_sdjwt_decoy_count_nonneg(Int32) -> Int32
+
 pub fn remaining_token_ttl(Int32, Int32) -> Int32
 
 pub fn valid_clock_skew(Int32) -> Bool

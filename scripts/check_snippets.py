@@ -52,6 +52,7 @@ def packages(module, src, deps):
                 rel = pkg.parent.relative_to(base).as_posix()
                 if rel != "." and "internal" not in rel.split("/"):
                     found.setdefault(rel.rsplit("/", 1)[-1], f"{dep}/{rel}")
+    found["spec"] = "moonbitstack/mooncrypt/spec"
     return found
 
 

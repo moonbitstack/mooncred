@@ -83,6 +83,7 @@ fn signer(alg : @jwt.Alg) -> &@spec.Signer raise {
     ES384 => return ec_key(P384, p384_d)
     ES512 => return ec_key(P521, p521_d)
     EdDSA => return @ed25519.PrivateKey::new(raw(ed_seed)[:])
+    _ => fail("algorithm not in base fixture: " + alg.name())
   }
 }
 
@@ -103,6 +104,7 @@ fn verifier(alg : @jwt.Alg) -> &@spec.Verifier raise {
     ES384 => return ec_public(P384, p384_point)
     ES512 => return ec_public(P521, p521_point)
     EdDSA => return @ed25519.PublicKey::new(raw(ed_public)[:])
+    _ => fail("algorithm not in base fixture: " + alg.name())
   }
 }
 

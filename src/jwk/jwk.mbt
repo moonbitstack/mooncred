@@ -2,21 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The key material a JWK carries, by key type (RFC 7518 §6).
-///
-/// Bytes, not keys: turning these into something that can sign would mean
-/// choosing an implementation for every algorithm, and then a program that
-/// reads one JWK would link all of them. The two lines that build a key from
-/// this material belong to the program, which knows which algorithms it wants.
 #derive(Eq, Debug)
 pub(all) enum Material {
-  /// A symmetric key — what HS256 is keyed with.
   Oct(key~ : Bytes)
-  /// RSA: modulus, public exponent, and the private exponent when present.
   Rsa(modulus~ : Bytes, exponent~ : Bytes, secret~ : Bytes?)
-  /// An elliptic curve point, and the scalar when present.
   Ec(curve~ : String, x~ : Bytes, y~ : Bytes, secret~ : Bytes?)
-  /// An octet key pair — Ed25519 and the rest of RFC 8037.
   Okp(curve~ : String, x~ : Bytes, secret~ : Bytes?)
 }
 
@@ -27,13 +17,6 @@ pub extend Material with Eq::{equal, not_equal}
 pub extend Material with Debug::{to_repr}
 
 ///|
-/// The extra numbers an RSA private key may carry (RFC 7518 §6.3.2): the two primes and the
-/// three Chinese-remainder values.
-///
-/// They are not needed to compute anything — `d` alone signs and decrypts — but they are what
-/// a key file contains, and a reader that silently drops them hands back a key that no longer
-/// writes out as the one that came in. A key must carry all five or none; a partial set is
-/// `Missing`, because the parts are only useful together.
 #derive(Eq, Debug)
 pub(all) struct Crt {
   p : Bytes
@@ -50,16 +33,11 @@ pub extend Crt with Eq::{equal, not_equal}
 pub extend Crt with Debug::{to_repr}
 
 ///|
-/// Why a JWK could not be read.
 #derive(Eq, Debug)
 pub(all) suberror Refused {
-  /// The document is not a JSON object, or a set has no `keys` array.
   Shape(String)
-  /// A field the key type requires is absent or not a string.
   Missing(field~ : String)
-  /// A field that should be base64url is not.
   NotBase64(field~ : String)
-  /// A `kty` this package does not know.
   Unknown(kty~ : String)
 }
 
@@ -70,7 +48,6 @@ pub extend Refused with Eq::{equal, not_equal}
 pub extend Refused with Debug::{to_repr}
 
 ///|
-/// One key, with the metadata a chooser needs.
 struct Jwk {
   material : Material
   id : String?
@@ -81,7 +58,6 @@ struct Jwk {
 }
 
 ///|
-/// Read one key from a parsed document.
 pub fn Jwk::read(value : Json) -> Jwk raise Refused {
   let members = match value {
     Object(members) => members
@@ -134,56 +110,41 @@ pub fn Jwk::read(value : Json) -> Jwk raise Refused {
 }
 
 ///|
-/// Read one key from its JSON text.
 pub fn Jwk::parse(text : StringView) -> Jwk raise Refused {
   Jwk::read(document(text))
 }
 
 ///|
-/// The key material itself.
 pub fn Jwk::material(self : Jwk) -> Material {
   self.material
 }
 
 ///|
-/// `kid`, the name a verifier picks this key out of a set by.
 pub fn Jwk::id(self : Jwk) -> String? {
   self.id
 }
 
 ///|
-/// `alg`, the one algorithm this key is for, when it says.
 pub fn Jwk::alg(self : Jwk) -> String? {
   self.alg
 }
 
 ///|
-/// `use`: `"sig"` or `"enc"`.
 pub fn Jwk::usage(self : Jwk) -> String? {
   self.usage
 }
 
 ///|
-/// `key_ops`, empty when the key does not say.
 pub fn Jwk::ops(self : Jwk) -> Array[String] {
   self.ops
 }
 
 ///|
-/// The primes and Chinese-remainder values an RSA private key carries, when it carries them.
-///
-/// What a caller does with them is the caller's business: they speed up signing and they are
-/// what a key written back out as PEM contains. A key without them is a complete key — `d` is
-/// enough — so this answers `None` for a public key and for a private key written compactly.
 pub fn Jwk::crt(self : Jwk) -> Crt? {
   self.crt
 }
 
 ///|
-/// Whether the key carries a private part.
-///
-/// A key set published at a well-known URL must answer `false` for every key in
-/// it, which is worth asserting in a test rather than discovering in a log.
 pub fn Jwk::is_private(self : Jwk) -> Bool {
   match self.material {
     Oct(..) => true
@@ -194,11 +155,6 @@ pub fn Jwk::is_private(self : Jwk) -> Bool {
 }
 
 ///|
-/// Write the key back out.
-///
-/// The private part is left out unless `secret` says otherwise, because the
-/// common reason to write a JWK is to publish it and the common accident is to
-/// publish the whole thing.
 pub fn Jwk::json(self : Jwk, secret~ : Bool = false) -> Json {
   let out : Map[String, Json] = Map([])
   match self.material {
@@ -272,122 +228,79 @@ pub fn Jwk::json(self : Jwk, secret~ : Bool = false) -> Json {
 }
 
 ///|
-/// A JWK Set (RFC 7517 §5) — what a `jwks_uri` serves.
-struct Set {
-  keys : Array[Jwk]
-}
-
-///|
-/// Read a set from a parsed document.
-///
-/// A key the reader does not understand is skipped rather than fatal: RFC 7517
-/// §5.1 says so, and a set that grows a post-quantum key must not stop every
-/// verifier that has not heard of it. `skip` turns that off for a caller who
-/// would rather hear about it.
-pub fn Set::read(value : Json, skip~ : Bool = true) -> Set raise Refused {
-  let members = match value {
-    Object(members) => members
-    _ => raise Shape("a JWK set is a JSON object")
-  }
-  let listed = match members.get("keys") {
-    Some(Array(items)) => items
-    _ => raise Shape("a JWK set has a `keys` array")
-  }
-  let keys : Array[Jwk] = []
-  for item in listed {
-    if skip {
-      keys.push(Jwk::read(item)) catch {
-        _ => ()
+/// Convert a public JWK to an `@x509.Key`.
+pub fn Jwk::to_x509_key(self : Jwk) -> @x509.Key raise Refused {
+  match self.material {
+    Rsa(modulus~, exponent~, ..) => {
+      let k = @rsa.PublicKey::new(modulus[:], exponent[:]) catch {
+        _ => raise Shape("invalid RSA public key parameters")
       }
-    } else {
-      keys.push(Jwk::read(item))
+      @x509.Key::Rsa(k)
     }
-  }
-  { keys, }
-}
-
-///|
-/// Read a set from its JSON text.
-pub fn Set::parse(text : StringView, skip~ : Bool = true) -> Set raise Refused {
-  Set::read(document(text), skip~)
-}
-
-///|
-/// Every key that was understood.
-pub fn Set::keys(self : Set) -> Array[Jwk] {
-  self.keys
-}
-
-///|
-/// The key with this `kid`.
-pub fn Set::by_id(self : Set, id : StringView) -> Jwk? {
-  for key in self.keys {
-    if key.id is Some(name) && name[:] == id {
-      return Some(key)
-    }
-  }
-  None
-}
-
-///|
-/// The key to verify a token with: the one named by `kid` if the token names
-/// one, otherwise the only candidate for this algorithm.
-///
-/// A key that says nothing about its algorithm is a candidate for any; one that
-/// names a different algorithm, or is marked for encryption, is not. When
-/// several remain, none is returned — picking one arbitrarily is how a rotated
-/// key silently keeps verifying — and `first` is how a caller asks for the
-/// other behaviour.
-///
-/// `usage` is the `use` a candidate must carry when it carries one; `"sig"` is
-/// the default because this is a signature library. `None` accepts any.
-pub fn Set::pick(
-  self : Set,
-  alg~ : String,
-  id? : String,
-  usage~ : String? = Some("sig"),
-  first~ : Bool = false,
-) -> Jwk? {
-  match id {
-    Some(name) =>
-      match self.by_id(name[:]) {
-        Some(key) => if suits(key, alg, usage) { Some(key) } else { None }
-        None => None
+    Ec(curve~, x~, y~, ..) => {
+      let c : @curve.Curve = match curve {
+        "P-256" => P256
+        "P-384" => P384
+        "P-521" => P521
+        "secp256k1" => Secp256k1
+        other => raise Unknown(kty=other)
       }
-    None => {
-      let mut found : Jwk? = None
-      for key in self.keys {
-        if suits(key, alg, usage) {
-          if found is Some(_) && !first {
-            return None
-          }
-          if found is None {
-            found = Some(key)
-          }
-        }
+      let buf = Buffer()
+      buf.write_byte(b'\x04')
+      buf.write_bytesview(x[:])
+      buf.write_bytesview(y[:])
+      let k = @ecdsa.PublicKey::new(buf.to_bytes()[:], curve=c) catch {
+        _ => raise Shape("invalid EC public key point")
       }
-      found
+      @x509.Key::Ec(k)
     }
+    Okp(curve="Ed25519", x~, ..) => {
+      let k = @ed25519.PublicKey::new(x[:]) catch {
+        _ => raise Shape("invalid Ed25519 public key")
+      }
+      @x509.Key::Ed25519(k)
+    }
+    Okp(curve="Ed448", x~, ..) => {
+      let k = @ed448.PublicKey::new(x[:]) catch {
+        _ => raise Shape("invalid Ed448 public key")
+      }
+      @x509.Key::Ed448(k)
+    }
+    Okp(curve="X25519", x~, ..) => @x509.Key::X25519(x)
+    _ => raise Unknown(kty="unsupported JWK for X.509 conversion")
   }
 }
 
 ///|
-fn suits(key : Jwk, alg : String, want : String?) -> Bool {
-  if want is Some(kind) && key.usage is Some(usage) && usage != kind {
-    return false
+/// Convert an `@x509.Key` to a public `Jwk`.
+pub fn Jwk::of_x509_key(key : @x509.Key, id? : String) -> Jwk raise Refused {
+  let material : Material = match key {
+    Rsa(k) =>
+      Material::Rsa(modulus=k.modulus(), exponent=k.exponent(), secret=None)
+    Ec(k) => {
+      let raw = k.bytes()
+      let size = k.curve().size()
+      let crv = match k.curve() {
+        P256 => "P-256"
+        P384 => "P-384"
+        P521 => "P-521"
+        Secp256k1 => "secp256k1"
+        _ => raise Unknown(kty="unsupported curve for JWK")
+      }
+      Material::Ec(
+        curve=crv,
+        x=raw[1:1 + size].to_owned(),
+        y=raw[1 + size:1 + 2 * size].to_owned(),
+        secret=None,
+      )
+    }
+    Ed25519(k) => Material::Okp(curve="Ed25519", x=k.bytes(), secret=None)
+    Ed448(k) => Material::Okp(curve="Ed448", x=k.bytes(), secret=None)
+    X25519(k) => Material::Okp(curve="X25519", x=k, secret=None)
+    _ => raise Unknown(kty="unsupported X.509 key type for JWK")
   }
-  if key.ops.length() > 0 &&
-    !key.ops.contains("verify") &&
-    !key.ops.contains("sign") {
-    return false
-  }
-  match key.alg {
-    Some(named) => named == alg
-    None => true
-  }
+  { material, id, alg: None, usage: None, ops: [], crt: None, }
 }
-
-// ----------------------------------------------------------------- the pieces
 
 ///|
 fn document(text : StringView) -> Json raise Refused {
@@ -425,9 +338,6 @@ fn optional(
 }
 
 ///|
-/// The five numbers of an RSA private key, when the document carries them. A document that
-/// carries some of them and not the rest is refused rather than half-read: the values are only
-/// meaningful as a set, and writing back three of five would produce a key that looks complete.
 fn primes(members : Map[String, Json]) -> Crt? raise Refused {
   let names = ["p", "q", "dp", "dq", "qi"]
   let mut seen = 0

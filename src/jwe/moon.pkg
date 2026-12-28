@@ -10,6 +10,7 @@ import {
   "moonbitstack/mooncrypt/aead/gcm",
   "moonbitstack/mooncrypt/curve",
   "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/hpke",
   "moonbitstack/mooncrypt/kdf/concat",
   "moonbitstack/mooncrypt/kdf/pbkdf2",
   "moonbitstack/mooncrypt/kex/ecdh",
@@ -19,6 +20,7 @@ import {
   "moonbitstack/mooncrypt/spec",
   "moonbitstack/moonbase/base64",
   "moonbitstack/moonjson/json",
+  "moonbitstack/moonknob",
   "moonbitstack/moonzip/deflate",
   "moonbitlang/core/encoding/utf8",
 }

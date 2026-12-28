@@ -1,0 +1,13 @@
+// Selective Disclosure JWT (SD-JWT & SD-JWT+KB), RFC 9901.
+import {
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moonjson/json",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitstack/mooncrypt/sign/ed25519",
+} for "wbtest"

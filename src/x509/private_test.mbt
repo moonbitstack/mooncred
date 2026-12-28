@@ -68,10 +68,11 @@ test "private key: inconsistent keys are malformed" {
 }
 
 ///|
-test "private key: encrypted keys and keys that do not sign are unsupported" {
-  for text in [encrypted_pkcs8, encrypted_legacy, x25519_pkcs8] {
+test "private key: encrypted keys are unsupported and x25519 is supported" {
+  for text in [encrypted_pkcs8, encrypted_legacy] {
     assert_true(refused_key(text) is Unsupported(_))
   }
+  assert_true(@x509.PrivateKey::pem(x25519_pkcs8) is X25519(_))
   assert_true(refused_key(p256_spki) is Malformed(_))
 }
 

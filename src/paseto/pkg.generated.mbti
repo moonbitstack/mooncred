@@ -1,0 +1,50 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/paseto"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/sign/ed25519",
+}
+
+// Values
+pub fn pae(ArrayView[BytesView]) -> Bytes
+
+pub fn v4_decrypt(StringView, key~ : BytesView, footer? : BytesView, implicit? : BytesView) -> Bytes raise Refused
+
+pub fn v4_encrypt(BytesView, key~ : BytesView, nonce~ : BytesView, footer? : BytesView, implicit? : BytesView) -> String raise Refused
+
+pub fn v4_sign(BytesView, signer~ : @ed25519.PrivateKey, footer? : BytesView, implicit? : BytesView) -> String
+
+pub fn v4_verify(StringView, verifier~ : @ed25519.PublicKey, footer? : BytesView, implicit? : BytesView) -> Bytes raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Key
+  Signature
+  FooterMismatch
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Paserk {
+  Local(Bytes)
+  Secret(Bytes)
+  Public(Bytes)
+  Lid(String)
+  Pid(String)
+}
+pub fn Paserk::equal(Self, Self) -> Bool
+pub fn Paserk::format(Self) -> String
+pub fn Paserk::id(Self) -> Self raise Refused
+pub fn Paserk::not_equal(Self, Self) -> Bool
+pub fn Paserk::parse(StringView) -> Self raise Refused
+pub fn Paserk::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

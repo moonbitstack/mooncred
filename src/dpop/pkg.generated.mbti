@@ -1,0 +1,53 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/dpop"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncred/jwk",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncrypt/spec",
+}
+
+// Values
+pub fn access_token_hash(StringView) -> String
+
+pub fn normalize_htu(StringView) -> String
+
+pub fn prove(htm~ : String, htu~ : String, alg~ : @jwt.Alg, signer~ : &@spec.Signer, pub_jwk~ : @jwk.Jwk, iat~ : Int64, jti~ : String, access_token? : String, nonce? : String) -> String raise Refused
+
+pub fn verify_proof(StringView, htm~ : String, htu~ : String, alg~ : @jwt.Alg, verifier~ : &@spec.Verifier, now~ : Int64, max_age? : Int64, expected_jkt? : String, access_token? : String, expected_nonce? : String, replay? : &@jwt.ReplayStore) -> DpopProof raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Algorithm(String)
+  PrivateKeyInHeader
+  MethodMismatch(want~ : String, got~ : String)
+  UriMismatch(want~ : String, got~ : String)
+  TokenHashMismatch
+  ThumbprintMismatch
+  NonceMismatch
+  Expired
+  Replay(jti~ : String)
+  Signature
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+pub(all) struct DpopProof {
+  jti : String
+  htm : String
+  htu : String
+  iat : Int64
+  jkt : String
+  ath : String?
+  nonce : String?
+  jwk : @jwk.Jwk
+}
+
+// Type aliases
+
+// Traits

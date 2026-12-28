@@ -10,8 +10,10 @@ import {
   "moonbitstack/mooncrypt/asn1",
   "moonbitstack/mooncrypt/hash/sha1",
   "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/kdf/pbkdf2",
   "moonbitstack/mooncrypt/mac/hmac",
   "moonbitstack/mooncrypt/spec",
+  "moonbitlang/core/encoding/utf8",
 }
 
 // The fixtures are hex and the certificates beside them are PEM.

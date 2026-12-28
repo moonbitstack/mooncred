@@ -324,6 +324,14 @@ fn key_name(spki : @x509.Spki) -> String {
     Rsa(k) => "RSA \{k.size() * 8}"
     Ec(k) => "ECDSA \{k.curve().size() * 8}"
     Ed25519(_) => "Ed25519"
+    Ed448(_) => "Ed448"
+    X25519(_) => "X25519"
+    MlKem(k) =>
+      match k.kind() {
+        K512 => "ML-KEM-512"
+        K768 => "ML-KEM-768"
+        K1024 => "ML-KEM-1024"
+      }
     MlDsa(k) =>
       match k.kind() {
         D44 => "ML-DSA-44"
@@ -354,6 +362,7 @@ fn line_of(e : @jwt.Refused) -> String {
       "the payload is \{if want { "encoded" } else { "raw" }}, not \{if got { "encoded" } else { "raw" }}"
     Critical(name~) =>
       "the header names a critical parameter \{name} this reader does not know"
+    Replay(jti~) => "the token id \{jti} has already been used"
   }
 }
 
@@ -373,6 +382,7 @@ fn refusal(e : @x509.Refused) -> (String, Int32?) {
     Algorithm(at~, ..) => ("Algorithm", Some(at))
     Weak(at~) => ("Weak", Some(at))
     KeyUsage(at~) => ("KeyUsage", Some(at))
+    Revoked(at~) => ("Revoked", Some(at))
     Depth(_) => ("Depth", None)
     Budget(_) => ("Budget", None)
     Comparisons(_) => ("Comparisons", None)

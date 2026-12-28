@@ -45,7 +45,10 @@ pub fn signature_algorithm(key : PrivateKey) -> Bytes raise @asn1.Refused {
         },
       )
     Ed25519(_) => alg_der([1, 3, 101, 112])
+    Ed448(_) => alg_der([1, 3, 101, 113])
+    X25519(_) => raise @asn1.Unsupported("an X25519 key signs nothing")
     MlDsa(k) => alg_der(ml_dsa_arcs(k.kind()))
+    MlKem(_) => raise @asn1.Unsupported("an ML-KEM key signs nothing")
     // dsa-with-sha256 (RFC 5758 §3.1), the digest `@dsa` signs with by default.
     Dsa(_) => alg_der([2, 16, 840, 1, 101, 3, 4, 3, 2])
     Dh(..) => raise @asn1.Unsupported("a Diffie-Hellman key signs nothing")
@@ -73,7 +76,10 @@ pub fn signature_value(
       ])
     }
     Ed25519(k) => k.sign(tbs)
+    Ed448(k) => k.sign(tbs)
+    X25519(_) => raise @asn1.Unsupported("an X25519 key signs nothing")
     MlDsa(k) => k.sign(tbs)
+    MlKem(_) => raise @asn1.Unsupported("an ML-KEM key signs nothing")
     Dh(..) => raise @asn1.Unsupported("a Diffie-Hellman key signs nothing")
     // Dss-Sig-Value (RFC 3279 §2.2.2), the same shape as ECDSA's.
     Dsa(k) => {

@@ -1,0 +1,62 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/sdjwt"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooncred/jwt",
+  "moonbitstack/mooncrypt/spec",
+}
+
+// Values
+pub fn disclosure_digest(StringView) -> String
+
+pub fn issue_sd_jwt(Map[String, @json.Json], disclosures~ : Array[Disclosure], alg~ : @jwt.Alg, signer~ : &@spec.Signer, decoys? : Array[String]) -> SdJwt
+
+pub fn present(SdJwt, keep~ : Array[String], kb_signer? : &@spec.Signer, kb_alg? : @jwt.Alg, kb_aud? : String, kb_nonce? : String, kb_iat? : Int64) -> SdJwt
+
+pub fn sd_hash(StringView) -> String
+
+pub fn verify_sd_jwt(StringView, alg~ : @jwt.Alg, verifier~ : &@spec.Verifier, now~ : @jwt.Clock, kb_verifier? : &@spec.Verifier, kb_alg? : @jwt.Alg, kb_aud? : String, kb_nonce? : String) -> Map[String, @json.Json] raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  DuplicateDigest(String)
+  UnusedDisclosure(String)
+  MissingKb
+  KbMismatch
+  Signature
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Disclosure {
+  salt : String
+  name : String?
+  value : @json.Json
+  encoded : String
+  digest : String
+}
+pub fn Disclosure::element(salt~ : String, value~ : @json.Json) -> Self
+pub fn Disclosure::equal(Self, Self) -> Bool
+pub fn Disclosure::field(salt~ : String, name~ : String, value~ : @json.Json) -> Self
+pub fn Disclosure::not_equal(Self, Self) -> Bool
+pub fn Disclosure::parse(StringView) -> Self raise Refused
+pub fn Disclosure::to_repr(Self) -> @debug.Repr
+
+pub(all) struct SdJwt {
+  issuer_jwt : String
+  disclosures : Array[Disclosure]
+  kb_jwt : String?
+}
+pub fn SdJwt::format(Self) -> String
+pub fn SdJwt::parse(StringView) -> Self raise Refused
+
+// Type aliases
+
+// Traits

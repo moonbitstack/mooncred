@@ -46,6 +46,22 @@ pub(all) enum Effect {
   Deny
 }
 
+pub(all) enum Expr {
+  EqAttr(String, Value)
+  HasRole(String)
+  HasScope(String)
+  And(Expr, Expr)
+  Or(Expr, Expr)
+  Not(Expr)
+}
+
+pub(all) struct ExprPolicy {
+  expr : Expr
+  max_steps : Int32
+}
+pub fn ExprPolicy::new(Expr, max_steps? : Int32) -> Self
+pub impl Authorizer for ExprPolicy
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Principal {
   subject : String
@@ -56,6 +72,11 @@ pub(all) struct Principal {
 pub fn Principal::new(subject~ : String, roles? : Array[String], scopes? : Array[String], attrs? : Map[String, Value]) -> Self
 pub fn Principal::of_cert(@x509.Cert) -> Self
 pub fn Principal::of_claims(Map[String, @json.Json]) -> Self
+pub fn Principal::of_dpop(String, roles? : Array[String], scopes? : Array[String], attrs? : Map[String, Value]) -> Self
+pub fn Principal::of_paseto(Map[String, @json.Json]) -> Self
+pub fn Principal::of_sdjwt(Map[String, @json.Json]) -> Self
+pub fn Principal::of_sshcert(String, principals? : Array[String], scopes? : Array[String]) -> Self
+pub fn Principal::of_webauthn(String, String, user_verified? : Bool, roles? : Array[String], scopes? : Array[String]) -> Self
 
 type RbacPolicy
 pub fn RbacPolicy::decide(Self, Request) -> Decision

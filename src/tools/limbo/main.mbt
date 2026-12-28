@@ -62,7 +62,7 @@ fn read_suite() -> Json {
       @env.exit(2)
     }
   }
-  @moonjson.loads(text, @moonjson.strict) catch {
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
     e => {
       println("limbo: the suite is not JSON: " + e.message())
       @env.exit(2)

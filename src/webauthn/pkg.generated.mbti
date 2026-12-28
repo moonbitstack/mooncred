@@ -1,0 +1,108 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/webauthn"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncred/cbor",
+  "moonbitstack/mooncrypt/spec",
+  "moonbitstack/moonknob",
+}
+
+// Values
+pub fn encode_challenge(BytesView) -> String
+
+pub fn parse_attestation(BytesView) -> Attestation raise Refused
+
+pub fn parse_auth_data(BytesView) -> AuthenticatorData raise Refused
+
+pub fn parse_client_data(BytesView) -> ClientData raise Refused
+
+pub fn verify_assertion(BytesView, BytesView, BytesView, challenge~ : StringView, verifier~ : &@spec.Verifier, policy~ : AssertionPolicy) -> AuthenticatorData raise Refused
+
+pub fn verify_registration(BytesView, BytesView, challenge~ : StringView, policy~ : RegistrationPolicy) -> AuthenticatorData raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  RpIdMismatch
+  OriginMismatch
+  ChallengeMismatch
+  TypeMismatch
+  UserNotPresent
+  UserNotVerified
+  SignCountRollback
+  Signature
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AssertionPolicy {
+  rp_id : String
+  origin : String
+  require_uv : Bool
+  prev_sign_count : UInt32
+}
+pub fn AssertionPolicy::equal(Self, Self) -> Bool
+pub fn AssertionPolicy::merge(Self, rp_id? : String, origin? : String, require_uv? : Bool, prev_sign_count? : UInt32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
+pub fn AssertionPolicy::not_equal(Self, Self) -> Bool
+pub fn AssertionPolicy::to_repr(Self) -> @debug.Repr
+
+pub(all) struct Attestation {
+  fmt : String
+  auth_data : AuthenticatorData
+  att_stmt : @cbor.Value
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AuthFlags {
+  user_present : Bool
+  user_verified : Bool
+  backup_eligible : Bool
+  backup_state : Bool
+  attested_data : Bool
+  extension_data : Bool
+}
+pub fn AuthFlags::equal(Self, Self) -> Bool
+pub fn AuthFlags::not_equal(Self, Self) -> Bool
+pub fn AuthFlags::to_repr(Self) -> @debug.Repr
+
+pub(all) struct AuthenticatorData {
+  raw : Bytes
+  rp_id_hash : Bytes
+  flags : AuthFlags
+  sign_count : UInt32
+  aaguid : Bytes?
+  credential_id : Bytes?
+  cose_key : @cbor.Value?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ClientData {
+  raw : Bytes
+  kind : String
+  challenge : String
+  origin : String
+  cross_origin : Bool
+}
+pub fn ClientData::equal(Self, Self) -> Bool
+pub fn ClientData::not_equal(Self, Self) -> Bool
+pub fn ClientData::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RegistrationPolicy {
+  rp_id : String
+  origin : String
+  require_uv : Bool
+}
+pub fn RegistrationPolicy::equal(Self, Self) -> Bool
+pub fn RegistrationPolicy::merge(Self, rp_id? : String, origin? : String, require_uv? : Bool, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
+pub fn RegistrationPolicy::not_equal(Self, Self) -> Bool
+pub fn RegistrationPolicy::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

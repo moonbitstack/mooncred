@@ -8,6 +8,8 @@ import {
 // Values
 pub fn build(certs~ : ArrayView[Bytes], key~ : Bytes?, passphrase~ : StringView, salt~ : BytesView, iv~ : BytesView, mac_salt~ : BytesView, scheme? : @pbe.Scheme, rounds? : Int32, mac_rounds? : Int32) -> Bytes raise Refused
 
+pub fn build_pbmac1(certs~ : ArrayView[Bytes], key~ : Bytes?, passphrase~ : StringView, salt~ : BytesView, iv~ : BytesView, mac_salt~ : BytesView, scheme? : @pbe.Scheme, rounds? : Int32, mac_rounds? : Int32) -> Bytes raise Refused
+
 pub fn parse(BytesView) -> Pfx raise Refused
 
 // Errors

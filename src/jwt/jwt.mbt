@@ -2,253 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// A JOSE signature algorithm (RFC 7518 §3.1), and the one RFC 8037 adds.
-///
-/// `none` is not here and never will be. It is the algorithm that made
-/// "verified" mean "not verified" in a dozen libraries, and a type that cannot
-/// express it cannot be talked into accepting it.
-#derive(Eq, Debug)
-pub(all) enum Alg {
-  HS256
-  HS384
-  HS512
-  RS256
-  RS384
-  RS512
-  PS256
-  PS384
-  PS512
-  ES256
-  ES384
-  ES512
-  EdDSA
-}
-
-///|
-pub extend Alg with Eq::{equal, not_equal}
-
-///|
-pub extend Alg with Debug::{to_repr}
-
-///|
-/// The name this algorithm goes by in a header.
-pub fn Alg::name(self : Alg) -> String {
-  match self {
-    HS256 => "HS256"
-    HS384 => "HS384"
-    HS512 => "HS512"
-    RS256 => "RS256"
-    RS384 => "RS384"
-    RS512 => "RS512"
-    PS256 => "PS256"
-    PS384 => "PS384"
-    PS512 => "PS512"
-    ES256 => "ES256"
-    ES384 => "ES384"
-    ES512 => "ES512"
-    EdDSA => "EdDSA"
-  }
-}
-
-///|
-/// Read an algorithm by name.
-pub fn Alg::of(name : StringView) -> Alg raise Refused {
-  match name {
-    "HS256" => HS256
-    "HS384" => HS384
-    "HS512" => HS512
-    "RS256" => RS256
-    "RS384" => RS384
-    "RS512" => RS512
-    "PS256" => PS256
-    "PS384" => PS384
-    "PS512" => PS512
-    "ES256" => ES256
-    "ES384" => ES384
-    "ES512" => ES512
-    "EdDSA" => EdDSA
-    _ => raise Algorithm(want="a registered algorithm", got=name.to_owned())
-  }
-}
-
-///|
-/// When the time claims are measured against.
-///
-/// A library has no clock — reading one is a side effect and there is no reason
-/// for a token verifier to have that power — so the instant comes in from the
-/// caller. `Ignored` is the way to read a token without asking whether it has
-/// expired: a debugging tool, an audit of tokens already collected, a migration
-/// that has to read what was issued last year. It is spelled out at the call
-/// site because the alternative is a verifier that quietly stopped checking.
-#derive(Eq, Debug)
-pub(all) enum Clock {
-  /// Check `exp` and `nbf` against this instant, in Unix seconds.
-  At(Int64)
-  /// Do not look at the time claims at all.
-  Ignored
-}
-
-///|
-pub extend Clock with Eq::{equal, not_equal}
-
-///|
-pub extend Clock with Debug::{to_repr}
-
-///|
-/// What a token has to satisfy beyond its signature.
-///
-/// Every field is a check that is either off or told what to expect, and every
-/// default is what the mainstream libraries do: `exp` and `nbf` are checked,
-/// `iat` is not, and `iss`, `aud`, `sub` and the header's `typ` are looked at
-/// only when the caller says what to expect. Nothing is enforced implicitly and
-/// nothing is skipped implicitly.
-///
-/// One of these is assembled once for a deployment and passed to every
-/// verification, which is what `jsonwebtoken`'s `Validation`, .NET's
-/// `TokenValidationParameters` and `jose`'s options object are for.
-#derive(Eq, Debug)
-pub(all) struct Policy {
-  /// Seconds of slack on the time checks, for clocks that disagree.
-  leeway : Int64
-  /// Whether to refuse a token whose `exp` has passed.
-  expiry : Bool
-  /// Whether to refuse a token whose `nbf` has not arrived.
-  not_before : Bool
-  /// Whether to refuse a token whose `iat` is in the future. Off by default: a
-  /// token issued a second early by a fast clock is not an attack, and no
-  /// mainstream library refuses it.
-  issued_at : Bool
-  /// What `iss` must say. `None` does not look at it.
-  issuer : String?
-  /// What `aud` must include; any one of them will do, because one deployment
-  /// behind several names is ordinary. Empty does not look at it.
-  audience : Array[String]
-  /// What `sub` must say. `None` does not look at it.
-  subject : String?
-  /// What the header's `typ` must say. `None` does not look at it.
-  typ : String?
-  /// Claims that must be present whatever their value. RFC 7519 makes none of
-  /// them mandatory, so this starts empty.
-  required : Array[String]
-}
-
-///|
-pub extend Policy with Eq::{equal, not_equal}
-
-///|
-pub extend Policy with Debug::{to_repr}
-
-///|
-/// The policy a verification uses when the caller does not say otherwise.
-pub let policy : Policy = {
-  leeway: 0,
-  expiry: true,
-  not_before: true,
-  issued_at: false,
-  issuer: None,
-  audience: [],
-  subject: None,
-  typ: None,
-  required: [],
-}
-
-///|
-/// Build a policy by naming the parts that differ from the default.
-///
-/// The same thing can be written `{ ..@jwt.policy, expiry: false }`; this form
-/// exists because a named argument reads better when several parts differ.
-/// `issuer`, `subject` and `typ` can be set here but not cleared: the preset
-/// leaves all three unset, so there is nothing to clear. Starting from a base of
-/// one's own, `{ ..mine, issuer: None }` is how a check is dropped.
-pub fn Policy::new(
-  leeway~ : Int64 = policy.leeway,
-  expiry~ : Bool = policy.expiry,
-  not_before~ : Bool = policy.not_before,
-  issued_at~ : Bool = policy.issued_at,
-  issuer? : String,
-  audience~ : Array[String] = policy.audience,
-  subject? : String,
-  typ? : String,
-  required~ : Array[String] = policy.required,
-) -> Policy {
-  {
-    leeway,
-    expiry,
-    not_before,
-    issued_at,
-    issuer,
-    audience,
-    subject,
-    typ,
-    required,
-  }
-}
-
-///|
-/// Why a token was not accepted.
-///
-/// Each reason is separate so a caller can map it to the right answer — an
-/// expired token deserves a different response from a forged one — and so a log
-/// says which check failed rather than that one did.
-#derive(Eq, Debug)
-pub(all) suberror Refused {
-  /// Not three segments, a segment that is not base64url, or a header or
-  /// payload that is not a JSON object.
-  Shape(String)
-  /// The header names an algorithm other than the one the caller will accept.
-  Algorithm(want~ : String, got~ : String)
-  /// The signature does not match.
-  Signature
-  /// `exp` has passed.
-  Expired(at~ : Double)
-  /// `nbf` has not arrived.
-  TooEarly(at~ : Double)
-  /// `iss` is not the expected one.
-  Issuer(want~ : String, got~ : String)
-  /// `aud` does not include any of the expected ones.
-  Audience(want~ : Array[String])
-  /// `sub` is not the expected one.
-  Subject(want~ : String, got~ : String)
-  /// `iat` is in the future, when the caller asked for that to be checked.
-  IssuedAt(at~ : Double)
-  /// The header's `typ` is not the expected one, when the caller named it.
-  Type(want~ : String, got~ : String)
-  /// A claim the caller required is absent.
-  Missing(claim~ : String)
-  /// The token and the caller disagree about whether the payload is base64url
-  /// (RFC 7797). Refused rather than reconciled: the two readings cover
-  /// different octets, and a signature only ever covers one of them.
-  Encoding(want~ : Bool, got~ : Bool)
-  /// A header lists a critical parameter this reader does not implement. RFC 7515
-  /// §4.1.11 makes accepting one a defect, not a convenience.
-  Critical(name~ : String)
-}
-
-///|
-pub extend Refused with Eq::{equal, not_equal}
-
-///|
-pub extend Refused with Debug::{to_repr}
-
-///|
 /// Sign a claims set as a compact JWT.
-///
-/// `extra` goes into the header beside `alg` and `typ` — `kid` is what it is
-/// usually for, so a verifier can pick the right key out of a set before it
-/// verifies anything.
-///
-/// `typ` is `"JWT"`, which is what every library writes and what RFC 7519 §5.1
-/// recommends. `None` leaves it out; another string puts that in — RFC 9068's
-/// access tokens want `"at+jwt"`.
-///
-/// **`extra` cannot quietly rewrite `alg` or `typ`.** The header describes the
-/// signature this function is about to make; a token whose header says `none`
-/// while the bytes say HS256 is not a configuration choice, it is a mistake, so
-/// `wins` starts at `Base` and `clash` at `Panic`. A caller who means it can
-/// say `wins=Extra, clash=Ignore`.
-///
-/// The key is whatever can sign; this package never chooses an algorithm's
-/// implementation, so a program that issues only HS256 tokens links only HMAC.
 pub fn sign(
   claims : Map[String, Json],
   alg : Alg,
@@ -277,25 +31,6 @@ pub fn sign(
 
 ///|
 /// Verify a compact JWT and return its claims.
-///
-/// **The algorithm is the caller's, not the token's.** A verifier that reads
-/// `alg` out of the header and then trusts it is how an RS256 public key gets
-/// used as an HS256 shared secret, and how `none` gets accepted; here the header
-/// must match what the caller already decided, or the token is refused.
-///
-/// The signature is checked before any claim is read, so a forged token is
-/// never inspected for its contents.
-///
-/// Configuration has three layers, each overriding the one before:
-/// `@jwt.policy` < the `policy` given here < the named arguments given here.
-/// `wins` turns the last two around; `clash` decides whether a setting given
-/// twice with different values is silent, reported, fatal, or yours to
-/// arbitrate. Both are `moonknob`'s, shared by every library in the family.
-///
-/// `now` is not configuration but data: the instant the time claims are
-/// measured against, or `Ignored` to read a token without asking whether it has
-/// expired — a debugging tool, an audit of tokens already collected, a
-/// migration that has to read what was issued last year.
 pub fn verify(
   token : StringView,
   alg : Alg,
@@ -308,6 +43,7 @@ pub fn verify(
   expiry? : Bool,
   issuer? : String,
   audience? : Array[String],
+  replay? : &ReplayStore,
 ) -> Map[String, Json] raise Refused {
   let rules = settle(policy, wins, clash, leeway, expiry, issuer, audience)
   let (first, second) = split(token)
@@ -318,6 +54,17 @@ pub fn verify(
         raise Algorithm(want=alg.name(), got=name)
       }
     _ => raise Algorithm(want=alg.name(), got="none given")
+  }
+  match head.get("crit") {
+    Some(Array(items)) =>
+      for item in items {
+        match item {
+          String(name) => if name != "b64" { raise Critical(name~) }
+          _ => raise Shape("crit is an array of strings")
+        }
+      }
+    Some(_) => raise Shape("crit is an array of strings")
+    None => ()
   }
   match rules.typ {
     Some(want) =>
@@ -385,185 +132,43 @@ pub fn verify(
       raise Missing(claim~)
     }
   }
+  if replay is Some(store) && claims.get("jti") is Some(String(jti)) {
+    let exp = seconds(claims, "exp").map(v => v.to_int64())
+    if !store.check_and_mark(jti, exp) {
+      raise Replay(jti~)
+    }
+  }
   claims
 }
 
 ///|
-/// Lay the per-call arguments over the policy, the way `wins` and `clash` say.
-fn settle(
-  base : Policy,
-  wins : @moonknob.Wins,
-  clash : @moonknob.OnClash[Policy],
-  leeway : Int64?,
-  expiry : Bool?,
-  issuer : String?,
-  audience : Array[String]?,
-) -> Policy {
-  let merge = @moonknob.Merge::new(wins)
-  let merged = {
-    ..base,
-    leeway: merge.pick("leeway", base.leeway, leeway),
-    expiry: merge.pick("expiry", base.expiry, expiry),
-    issuer: merge.pick("issuer", base.issuer, issuer.map(value => Some(value))),
-    audience: merge.pick("audience", base.audience, audience),
+/// Sign a JWS-in-JWE nested JWT (RFC 7519 §5.2) via a caller-supplied encryptor.
+pub fn seal_nested(
+  claims : Map[String, Json],
+  alg : Alg,
+  key : &@spec.Signer,
+  encrypt : (Bytes) -> String,
+  typ~ : String? = Some("JWT"),
+  extra~ : Map[String, Json] = Map([]),
+) -> String {
+  let inner = sign(claims, alg, key, typ~, extra~)
+  encrypt(@utf8.encode(inner[:]))
+}
+
+///|
+/// Decrypt and verify a JWS-in-JWE nested JWT via a caller-supplied decryptor.
+pub fn open_nested(
+  token : StringView,
+  alg : Alg,
+  key : &@spec.Verifier,
+  decrypt : (StringView) -> Bytes raise Refused,
+  now~ : Clock,
+  policy~ : Policy = policy,
+  replay? : &ReplayStore,
+) -> Map[String, Json] raise Refused {
+  let inner_bytes = decrypt(token)
+  let inner = @utf8.decode(inner_bytes[:]) catch {
+    _ => raise Shape("nested JWE payload is not UTF-8 JWT")
   }
-  merge.settle(clash, base, merged, "jwt.verify: the policy and the arguments")
-}
-
-///|
-/// The header of a token that has not been verified.
-///
-/// This is for one thing: reading `kid` to choose which key to verify with.
-/// Nothing else in here has been checked by anybody.
-pub fn header(token : StringView) -> Map[String, Json] raise Refused {
-  object(token[0:split(token).0], "header")
-}
-
-///|
-/// The claims of a token that has not been verified.
-///
-/// Whoever sent the token wrote these. Reading them before `verify` has
-/// returned is reading an attacker's input; it is here because a gateway
-/// sometimes must route on `iss` before it knows which key to fetch, and for no
-/// other reason.
-pub fn claims_unverified(token : StringView) -> Map[String, Json] raise Refused {
-  let (first, second) = split(token)
-  object(token[first + 1:second], "payload")
-}
-
-// -------------------------------------------------------------- MAC as a key
-
-///|
-/// A keyed MAC, standing in as both signer and verifier.
-///
-/// HMAC is symmetric: the same key that signs verifies. What it is not is a
-/// signature — anyone who can check an HS256 token can mint one — so a token
-/// verified this way says only that someone holding the shared secret issued it.
-struct Keyed {
-  make : () -> &@spec.Mac
-}
-
-///|
-/// Take a way of making a keyed MAC and use it as a JWT key.
-///
-/// It takes a factory rather than a MAC because one state cannot authenticate
-/// two messages, and a key outlives the token it was used on.
-pub fn mac(make : () -> &@spec.Mac) -> Keyed {
-  { make, }
-}
-
-///|
-pub extend Keyed with @spec.Signer::{sign}
-
-///|
-pub impl @spec.Signer for Keyed with fn sign(self : Keyed, msg : BytesView) -> Bytes {
-  let m = (self.make)()
-  m.write(msg)
-  m.finish()
-}
-
-///|
-pub extend Keyed with @spec.Verifier::{verify}
-
-///|
-/// Compared in constant time: the alternative leaks the right tag one byte at a
-/// time to anyone who can measure how long the answer took.
-pub impl @spec.Verifier for Keyed with fn verify(
-  self : Keyed,
-  msg : BytesView,
-  tag : BytesView,
-) -> Bool {
-  let m = (self.make)()
-  m.write(msg)
-  @spec.eq(m.finish()[:], tag)
-}
-
-// ----------------------------------------------------------------- the pieces
-
-///|
-/// Where the two dots are, which is all a caller needs to cut the three
-/// segments and the signing input out of one view.
-fn split(token : StringView) -> (Int32, Int32) raise Refused {
-  let mut first = -1
-  let mut second = -1
-  let mut count = 0
-  for i in 0..<token.length() {
-    if token.at(i).to_int() == 0x2E {
-      count += 1
-      if first < 0 {
-        first = i
-      } else if second < 0 {
-        second = i
-      }
-    }
-  }
-  if count != 2 ||
-    first == 0 ||
-    second == first + 1 ||
-    second == token.length() - 1 {
-    raise Shape("a compact JWT is three dot-separated segments")
-  }
-  (first, second)
-}
-
-///|
-fn segment(value : Map[String, Json]) -> String {
-  wrap(@utf8.encode(@json.dumps(Json::object(value))[:]))
-}
-
-///|
-fn wrap(raw : Bytes) -> String {
-  @base64.encode(raw[:], kind=Url, padding=false)
-}
-
-///|
-fn unwrap(seg : StringView, what : String) -> Bytes raise Refused {
-  @base64.decode(seg, kind=Url) catch {
-    _ => raise Shape("the \{what} is not base64url")
-  }
-}
-
-///|
-fn object(seg : StringView, what : String) -> Map[String, Json] raise Refused {
-  let raw = unwrap(seg, what)
-  let text = @utf8.decode(raw[:]) catch {
-    _ => raise Shape("the \{what} is not UTF-8")
-  }
-  let value = @json.loads(text[:]) catch {
-    _ => raise Shape("the \{what} is not JSON")
-  }
-  match value {
-    Object(members) => members
-    _ => raise Shape("the \{what} is not a JSON object")
-  }
-}
-
-///|
-/// A `NumericDate` claim (RFC 7519 §2): seconds since the epoch, as a number.
-/// A claim of the wrong shape is treated as absent rather than as a failure,
-/// which is what the specification's "MUST be a number" leaves an implementation
-/// to decide and what every other library does.
-fn seconds(claims : Map[String, Json], name : String) -> Double? {
-  match claims.get(name) {
-    Some(Number(value, ..)) => Some(value)
-    _ => None
-  }
-}
-
-///|
-/// `aud` is one string or an array of them (RFC 7519 §4.1.3), and the caller
-/// may accept several: one deployment behind several names is ordinary.
-fn accepts(claims : Map[String, Json], want : Array[String]) -> Bool {
-  match claims.get("aud") {
-    Some(String(one)) => want.contains(one)
-    Some(Array(many)) => {
-      for item in many {
-        if item is String(one) && want.contains(one) {
-          return true
-        }
-      }
-      false
-    }
-    _ => false
-  }
+  verify(inner[:], alg, key, now~, policy~, replay?)
 }

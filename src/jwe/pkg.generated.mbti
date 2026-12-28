@@ -6,6 +6,7 @@ import {
   "moonbitlang/core/json",
   "moonbitstack/mooncrypt/curve",
   "moonbitstack/mooncrypt/rsa",
+  "moonbitstack/moonknob",
 }
 
 // Values
@@ -17,11 +18,15 @@ pub fn flattened(@json.Json) -> @json.Json raise Refused
 
 pub fn open(StringView, enc~ : Enc, unseal~ : Array[Unseal], policy? : Policy) -> Opened raise Refused
 
+pub fn open_hpke(StringView, recipient_priv~ : BytesView, info? : BytesView) -> Bytes raise Refused
+
 pub let policy : Policy
 
 pub fn seal(BytesView, enc~ : Enc, recipients~ : Array[Recipient], iv~ : BytesView, aad? : BytesView, signed? : Map[String, @json.Json], shared? : Map[String, @json.Json], layout? : Layout, compress? : Bool, policy? : Policy) -> @json.Json raise Refused
 
 pub fn seal_compact(BytesView, enc~ : Enc, recipient~ : Recipient, iv~ : BytesView, compress? : Bool, policy? : Policy) -> String raise Refused
+
+pub fn seal_hpke(BytesView, recipient_pub~ : BytesView, ephemeral_priv~ : BytesView, info? : BytesView) -> String raise Refused
 
 pub let strict : Policy
 
@@ -121,9 +126,11 @@ pub(all) struct Opened {
 pub(all) struct Policy {
   rsa1_5 : Bool
   rsa_oaep : Bool
+  max_decompressed_bytes : Int32
 }
 pub fn Policy::equal(Self, Self) -> Bool
-pub fn Policy::new(rsa1_5? : Bool, rsa_oaep? : Bool) -> Self
+pub fn Policy::merge(Self, rsa1_5? : Bool, rsa_oaep? : Bool, max_decompressed_bytes? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self]) -> Self
+pub fn Policy::new(rsa1_5? : Bool, rsa_oaep? : Bool, max_decompressed_bytes? : Int32) -> Self
 pub fn Policy::not_equal(Self, Self) -> Bool
 pub fn Policy::to_repr(Self) -> @debug.Repr
 

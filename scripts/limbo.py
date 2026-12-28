@@ -67,7 +67,6 @@ DIVERGENCES: dict[str, list[str]] = {
         "webpki::eku::ee-anyeku",
         "webpki::eku::ee-critical-eku",
         "webpki::eku::ee-without-eku",
-        "webpki::malformed-aia",
         "webpki::san::public-suffix-multi-label-wildcard-san",
         "webpki::san::public-suffix-private-namespace-wildcard-san",
         "webpki::san::san-critical-with-nonempty-subject",

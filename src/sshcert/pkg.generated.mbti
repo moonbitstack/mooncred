@@ -1,0 +1,61 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/mooncred/sshcert"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/sign/ed25519",
+}
+
+// Values
+pub fn issue(pub_key~ : BytesView, ca_signer~ : @ed25519.PrivateKey, nonce~ : BytesView, serial~ : UInt64, cert_type~ : CertType, key_id~ : String, valid_principals~ : Array[String], valid_after~ : UInt64, valid_before~ : UInt64, critical_options? : Map[String, String], extensions? : Map[String, String]) -> Bytes
+
+pub fn parse(BytesView) -> SshCert raise Refused
+
+pub fn verify(SshCert, ca_pub~ : @ed25519.PublicKey, want_type~ : CertType, principal~ : StringView, now~ : UInt64, source_ip? : String) -> Unit raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(String)
+  Signature
+  Expired
+  Premature
+  PrincipalMismatch
+  TypeMismatch
+  SourceDenied
+}
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::to_repr(Self) -> @debug.Repr
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum CertType {
+  User
+  Host
+}
+pub fn CertType::equal(Self, Self) -> Bool
+pub fn CertType::not_equal(Self, Self) -> Bool
+pub fn CertType::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SshCert {
+  key_type : String
+  nonce : Bytes
+  pub_key : Bytes
+  serial : UInt64
+  cert_type : CertType
+  key_id : String
+  valid_principals : Array[String]
+  valid_after : UInt64
+  valid_before : UInt64
+  critical_options : Map[String, String]
+  extensions : Map[String, String]
+  ca_key : Bytes
+  signed_body : Bytes
+  signature : Bytes
+}
+
+// Type aliases
+
+// Traits
